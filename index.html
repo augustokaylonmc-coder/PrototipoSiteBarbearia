@@ -32,7 +32,16 @@
     .brand-mark .icon { width:22px; height:22px; }
     .brand-name { font-family:Georgia,serif; font-size:1.08rem; font-weight:700; letter-spacing:.01em; }
     .brand-name small { display:block; color:var(--muted); font-family:inherit; font-size:.63rem; font-weight:600; letter-spacing:.16em; text-transform:uppercase; }
-    .nav-links { display:flex; align-items:center; gap:24px; }
+    .nav-actions { display:flex; align-items:center; gap:14px; }
+    .nav-reservations { color:#4f5149; font-size:.9rem; font-weight:700; text-decoration:none; }
+    .nav-reservations:hover { color:var(--green); }
+    .nav-menu-wrap { position:relative; }
+    .more-button { display:grid; width:42px; height:42px; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--paper); color:var(--ink); font-size:1.45rem; line-height:1; cursor:pointer; }
+    .more-button:hover,.more-button[aria-expanded="true"] { border-color:var(--green); color:var(--green); }
+    .more-menu { position:absolute; top:50px; right:0; display:none; min-width:190px; padding:7px; border:1px solid var(--line); border-radius:10px; background:var(--paper); box-shadow:var(--shadow); }
+    .more-menu.open { display:grid; }
+    .more-menu a { padding:10px 11px; border-radius:6px; color:var(--ink); font-size:.9rem; font-weight:650; text-decoration:none; }
+    .more-menu a:hover { background:#eff0e9; color:var(--green-dark); }
     .nav-links a { color:#4f5149; font-size:.9rem; font-weight:650; text-decoration:none; }
     .nav-links a:hover { color:var(--green); }
     .nav-toggle { display:none; border:0; background:none; color:var(--ink); cursor:pointer; }
@@ -134,6 +143,18 @@
     .owner-empty { padding:20px 8px; color:#c5c5bb; text-align:center; }
     .owner-message { min-height:22px; margin:10px 0 0; color:#e5cc9b; font-size:.85rem; }
     .prototype-note { margin-top:16px; padding:12px; border-left:3px solid #d9bd88; background:#ffffff0b; color:#c8c8bd; font-size:.79rem; }
+    .owner-tools { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:23px; }
+    .owner-tool { padding:16px; border:1px solid #ffffff25; border-radius:9px; background:#20221d; }
+    .owner-tool h4 { margin:0 0 13px; color:#f4f2ec; font-family:Georgia,serif; font-size:1.05rem; }
+    .owner-tool .field { margin-bottom:10px; }
+    .owner-tool .field label { color:#c9c9c0; }
+    .owner-tool input,.owner-tool textarea { width:100%; min-height:40px; padding:8px 10px; border:1px solid #55584c; border-radius:6px; background:#1e201c; color:white; }
+    .owner-tool textarea { min-height:65px; resize:vertical; }
+    .tool-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .owner-service-list,.owner-time-list { display:grid; gap:8px; margin-top:14px; }
+    .owner-service-row,.owner-time-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px; border:1px solid #ffffff1c; border-radius:7px; color:#e3e2d9; font-size:.85rem; }
+    .owner-service-row span small { display:block; color:#b8b9ae; }
+    .owner-time-row input { width:115px; min-height:35px; }
 
     /* ===== 8. RODAPÉ ===== */
     footer { padding:25px 0; background:#171915; color:#bdbeb4; font-size:.83rem; }
@@ -154,11 +175,8 @@
     @media (max-width:600px) {
       .wrap { width:min(100% - 28px,1120px); }
       .nav { min-height:66px; }
-      .nav-toggle { display:block; }
-      .nav-links { position:absolute; top:65px; right:14px; left:14px; display:none; align-items:stretch; flex-direction:column; gap:0; padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--paper); box-shadow:var(--shadow); }
-      .nav-links.open { display:flex; }
-      .nav-links a { padding:11px; }
-      .nav-links .btn { margin:5px; }
+      .nav-actions { gap:10px; }
+      .nav-reservations { font-size:.84rem; }
       .hero { padding:56px 0 50px; }
       .hero-art { min-height:210px; }
       .art-ring { width:185px; }
@@ -174,6 +192,7 @@
       .owner-login { grid-template-columns:1fr; }
       .booking-item { align-items:flex-start; flex-direction:column; }
       .owner-table { min-width:600px; }
+      .owner-tools { grid-template-columns:1fr; }
     }
   </style>
 </head>
@@ -194,11 +213,12 @@
         <span class="brand-mark"><svg class="icon"><use href="#i-scissors"/></svg></span>
         <span class="brand-name">Navalha &amp; Brasa<small>Barbearia</small></span>
       </a>
-      <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
-      <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
-        <a href="#servicos">Serviços</a><a href="#agendamento">Agendar</a><a href="#meus-agendamentos">Minhas reservas</a><a href="#painel-dono">Área do dono</a>
-        <a class="btn small" href="#agendamento">Escolher horário</a>
-      </nav>
+      <div class="nav-actions">
+        <div class="nav-menu-wrap">
+          <button class="more-button" id="moreButton" type="button" aria-label="Mais opções" aria-expanded="false" aria-controls="moreMenu">⋮</button>
+          <nav class="more-menu" id="moreMenu" aria-label="Mais opções"><a href="#meus-agendamentos">Minhas reservas</a><a href="#painel-dono">Área do dono</a></nav>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -210,7 +230,7 @@
           <span class="eyebrow">Tradição no corte. Estilo no detalhe.</span>
           <h1>Bem-vindo à <em>Navalha &amp; Brasa.</em></h1>
           <p class="hero-copy">Um bom corte muda o ritmo do dia. Escolha seu serviço, encontre um horário e venha cuidar do visual com a gente.</p>
-          <div class="hero-actions"><a class="btn" href="#agendamento"><svg class="icon"><use href="#i-calendar"/></svg>Começar agendamento</a><a class="btn secondary" href="#servicos">Conhecer serviços</a></div>
+          <div class="hero-actions"><a class="btn" href="#agendamento"><svg class="icon"><use href="#i-calendar"/></svg>Começar agendamento</a></div>
           <!-- Troque os links # pelos endereços oficiais da barbearia. -->
           <div class="social-row" aria-label="Redes sociais da barbearia">
             <a class="social" href="#" aria-label="Instagram (link de demonstração)">◎ Instagram</a>
@@ -226,11 +246,7 @@
     <section class="services" id="servicos">
       <div class="wrap">
         <div class="section-head"><div><span class="eyebrow">Cuidado sem complicação</span><h2>Serviços da casa</h2></div><p>Valores e durações ilustrativos para este protótipo. Edite os cartões conforme a barbearia.</p></div>
-        <div class="service-grid">
-          <article class="service-card"><span class="service-icon"><svg class="icon"><use href="#i-scissors"/></svg></span><h3>Corte masculino</h3><p>Corte na tesoura ou máquina, finalizado no capricho.</p><span class="price">R$ 45,00 · 45 min</span></article>
-          <article class="service-card"><span class="service-icon"><svg class="icon"><use href="#i-user"/></svg></span><h3>Barba</h3><p>Desenho e acabamento com toalha quente.</p><span class="price">R$ 35,00 · 30 min</span></article>
-          <article class="service-card"><span class="service-icon"><svg class="icon"><use href="#i-check"/></svg></span><h3>Corte + barba</h3><p>Um cuidado completo para renovar o visual.</p><span class="price">R$ 70,00 · 75 min</span></article>
-        </div>
+        <div class="service-grid" id="serviceCards"></div>
       </div>
     </section>
 
@@ -244,7 +260,7 @@
             <div class="form-grid">
               <div class="field"><label for="clientName">Seu nome</label><input id="clientName" name="name" autocomplete="name" placeholder="Ex.: João Silva" required maxlength="70"></div>
               <div class="field"><label for="clientPhone">WhatsApp</label><input id="clientPhone" name="phone" type="tel" autocomplete="tel" placeholder="(11) 99999-9999" required maxlength="20"></div>
-              <div class="field"><label for="serviceSelect">Serviço</label><select id="serviceSelect" name="service" required><option value="">Selecione um serviço</option><option value="Corte masculino">Corte masculino · R$ 45</option><option value="Barba">Barba · R$ 35</option><option value="Corte + barba">Corte + barba · R$ 70</option></select></div>
+              <div class="field"><label for="serviceSelect">Serviço</label><select id="serviceSelect" name="service" required><option value="">Selecione um serviço</option></select></div>
               <div class="field"><label for="bookingDate">Data</label><input id="bookingDate" name="date" type="date" required></div>
               <div class="slots-wrap"><p class="slots-label">Horários disponíveis</p><div class="slots" id="slots" role="group" aria-label="Selecione um horário"></div><input id="selectedTime" type="hidden" required></div>
             </div>
@@ -277,6 +293,25 @@
             <div class="owner-toolbar"><div class="field"><label for="ownerDate">Filtrar por data</label><input id="ownerDate" type="date"></div><button class="btn secondary small" id="clearDateFilter" type="button">Ver todas</button><button class="btn danger small" id="logoutButton" type="button">Sair do painel</button></div>
             <div class="owner-table-wrap"><table class="owner-table"><thead><tr><th>Data e hora</th><th>Cliente</th><th>Contato</th><th>Serviço</th><th>Ações</th></tr></thead><tbody id="ownerRows"></tbody></table></div>
             <p class="owner-message" id="dashboardMessage" role="status"></p>
+            <div class="owner-tools">
+              <section class="owner-tool" aria-labelledby="serviceAdminTitle">
+                <h4 id="serviceAdminTitle">Serviços e cortes</h4>
+                <form id="serviceForm">
+                  <input id="serviceId" type="hidden">
+                  <div class="field"><label for="serviceName">Nome do serviço</label><input id="serviceName" required maxlength="50" placeholder="Ex.: Corte degradê"></div>
+                  <div class="tool-form-grid"><div class="field"><label for="servicePrice">Preço (R$)</label><input id="servicePrice" type="number" min="0" step="0.01" required placeholder="45,00"></div><div class="field"><label for="serviceDuration">Duração (min)</label><input id="serviceDuration" type="number" min="5" step="5" required placeholder="45"></div></div>
+                  <div class="field"><label for="serviceDescription">Descrição</label><textarea id="serviceDescription" maxlength="120" placeholder="Detalhes do serviço"></textarea></div>
+                  <div class="form-actions"><button class="btn small" id="saveServiceButton" type="submit">Adicionar serviço</button><button class="btn secondary small" id="cancelServiceEdit" type="button" hidden>Cancelar edição</button></div>
+                </form>
+                <div class="owner-service-list" id="ownerServiceList"></div>
+              </section>
+              <section class="owner-tool" aria-labelledby="scheduleAdminTitle">
+                <h4 id="scheduleAdminTitle">Horários disponíveis</h4>
+                <form id="timeForm" class="owner-login"><input id="newTime" type="time" aria-label="Novo horário" required><button class="btn small" type="submit">Adicionar</button></form>
+                <div class="owner-time-list" id="ownerTimeList"></div>
+                <p class="owner-help">Edite um horário e salve. Para liberar um horário ocupado, remova ou cancele primeiro a reserva correspondente.</p>
+              </section>
+            </div>
             <div class="prototype-note">Demonstração local: os dados ficam somente neste navegador. Para clientes reais, conecte um banco de dados e login seguro. As alterações de horários são feitas pelos agendamentos: cancelar libera o horário para nova reserva.</div>
           </div>
         </div>
@@ -292,8 +327,15 @@
     /* ATENÇÃO: este JavaScript e a senha são públicos no navegador. Use apenas como protótipo.
        Para restringir o painel de verdade, implemente autenticação no servidor/backend. */
     const STORAGE_KEY = 'navalha-brasa-agendamentos-v1';
+    const SERVICE_KEY = 'navalha-brasa-servicos-v1';
+    const SCHEDULE_KEY = 'navalha-brasa-horarios-v1';
     const OWNER_DEMO_PASSWORD = 'barbearia123'; // Troque somente para demonstração; não é segurança real.
-    const AVAILABLE_TIMES = ['09:00','09:45','10:30','11:15','13:00','13:45','14:30','15:15','16:00','16:45','17:30'];
+    const DEFAULT_TIMES = ['09:00','09:45','10:30','11:15','13:00','13:45','14:30','15:15','16:00','16:45','17:30'];
+    const DEFAULT_SERVICES = [
+      {id:'corte',name:'Corte masculino',price:45,duration:45,description:'Corte na tesoura ou máquina, finalizado no capricho.'},
+      {id:'barba',name:'Barba',price:35,duration:30,description:'Desenho e acabamento com toalha quente.'},
+      {id:'corte-barba',name:'Corte + barba',price:70,duration:75,description:'Um cuidado completo para renovar o visual.'}
+    ];
     const $ = (selector) => document.querySelector(selector);
     const bookingDate = $('#bookingDate');
     let selectedTime = '';
@@ -312,6 +354,16 @@
       } catch { return []; }
     }
     function saveBookings(bookings) { localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings)); }
+    function readServices() {
+      try { const items = JSON.parse(localStorage.getItem(SERVICE_KEY) || 'null'); return Array.isArray(items) ? items : DEFAULT_SERVICES.map((item) => ({...item})); }
+      catch { return DEFAULT_SERVICES.map((item) => ({...item})); }
+    }
+    function saveServices(items) { localStorage.setItem(SERVICE_KEY, JSON.stringify(items)); }
+    function readTimes() {
+      try { const items = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || 'null'); return Array.isArray(items) ? [...new Set(items)].sort() : [...DEFAULT_TIMES]; }
+      catch { return [...DEFAULT_TIMES]; }
+    }
+    function saveTimes(items) { localStorage.setItem(SCHEDULE_KEY, JSON.stringify([...new Set(items)].sort())); }
     function escapeHTML(value) {
       return String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
     }
@@ -323,15 +375,13 @@
     function renderSlots() {
       const date = bookingDate.value;
       const taken = readBookings().filter((item) => item.date === date).map((item) => item.time);
-      const today = localDateString();
-      const now = new Date();
-      $('#slots').innerHTML = AVAILABLE_TIMES.map((time) => {
-        const past = date === today && time <= `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-        const disabled = taken.includes(time) || past;
+      const times = readTimes();
+      $('#slots').innerHTML = times.length ? times.map((time) => {
+        const disabled = taken.includes(time);
         const selected = selectedTime === time && !disabled;
         return `<button class="slot${selected ? ' selected' : ''}" type="button" data-time="${time}" ${disabled ? 'disabled' : ''} aria-pressed="${selected}">${time}</button>`;
-      }).join('');
-      if (selectedTime && (taken.includes(selectedTime) || !AVAILABLE_TIMES.includes(selectedTime))) setSelectedTime('');
+      }).join('') : '<div class="empty-state">Nenhum horário cadastrado no momento.</div>';
+      if (selectedTime && (taken.includes(selectedTime) || !times.includes(selectedTime))) { selectedTime = ''; $('#selectedTime').value = ''; }
     }
     function setSelectedTime(time) {
       selectedTime = time;
@@ -353,7 +403,22 @@
       const bookings = readBookings().filter((item) => !filterDate || item.date === filterDate).sort((a,b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
       $('#ownerRows').innerHTML = bookings.length ? bookings.map((item) => `<tr><td>${formatDate(item.date)}<br>${escapeHTML(item.time)}</td><td>${escapeHTML(item.name)}</td><td>${escapeHTML(item.phone)}</td><td>${escapeHTML(item.service)}</td><td><button class="btn danger small" type="button" data-owner-cancel="${escapeHTML(item.id)}">Remover</button></td></tr>`).join('') : `<tr><td class="owner-empty" colspan="5">Nenhum agendamento para mostrar.</td></tr>`;
     }
-    function refresh() { renderSlots(); renderMyBookings(); if (ownerLoggedIn) renderOwnerRows(); }
+    function renderServiceOptions() {
+      const select = $('#serviceSelect');
+      const current = select.value;
+      select.innerHTML = '<option value="">Selecione um serviço</option>' + readServices().map((service) => `<option value="${escapeHTML(service.id)}">${escapeHTML(service.name)} · ${Number(service.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</option>`).join('');
+      if (readServices().some((service) => service.id === current)) select.value = current;
+      $('#serviceCards').innerHTML = readServices().map((service,index) => `<article class="service-card"><span class="service-icon"><svg class="icon"><use href="${index === 1 ? '#i-user' : index === 2 ? '#i-check' : '#i-scissors'}"/></svg></span><h3>${escapeHTML(service.name)}</h3><p>${escapeHTML(service.description || 'Serviço da barbearia.')}</p><span class="price">${Number(service.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} · ${Number(service.duration)} min</span></article>`).join('');
+    }
+    function renderOwnerServices() {
+      $('#ownerServiceList').innerHTML = readServices().map((service) => `<div class="owner-service-row"><span><strong>${escapeHTML(service.name)}</strong><small>${Number(service.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} · ${Number(service.duration)} min</small></span><span><button class="btn secondary small" type="button" data-edit-service="${escapeHTML(service.id)}">Editar</button><button class="btn danger small" type="button" data-remove-service="${escapeHTML(service.id)}">Remover</button></span></div>`).join('') || '<div class="owner-empty">Nenhum serviço cadastrado.</div>';
+    }
+    function renderOwnerTimes() {
+      const times = readTimes();
+      $('#ownerTimeList').innerHTML = times.map((time) => `<div class="owner-time-row"><input type="time" value="${escapeHTML(time)}" aria-label="Editar horário ${escapeHTML(time)}"><span><button class="btn secondary small" type="button" data-save-time="${escapeHTML(time)}">Salvar</button><button class="btn danger small" type="button" data-remove-time="${escapeHTML(time)}">Remover</button></span></div>`).join('') || '<div class="owner-empty">Nenhum horário cadastrado.</div>';
+    }
+    function renderOwnerTools() { renderOwnerServices(); renderOwnerTimes(); }
+    function refresh() { renderSlots(); renderMyBookings(); renderServiceOptions(); if (ownerLoggedIn) { renderOwnerRows(); renderOwnerTools(); } }
 
     // Data mínima: hoje. A grade bloqueia horários que já passaram no dia atual.
     bookingDate.min = localDateString();
@@ -384,13 +449,15 @@
         return;
       }
       const data = new FormData(form);
-      bookings.push({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), name: data.get('name').trim(), phone: data.get('phone').trim(), service: data.get('service'), date: data.get('date'), time: selectedTime, createdAt: new Date().toISOString() });
+      const service = readServices().find((item) => item.id === data.get('service'));
+      if (!service) { $('#bookingMessage').textContent = 'Selecione um serviço disponível.'; $('#bookingMessage').classList.add('error'); return; }
+      bookings.push({ id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), name: data.get('name').trim(), phone: data.get('phone').trim(), service: service.name, date: data.get('date'), time: selectedTime, createdAt: new Date().toISOString() });
       saveBookings(bookings);
       $('#bookingMessage').classList.remove('error');
       $('#bookingMessage').textContent = `Agendamento confirmado para ${formatDate(bookingDate.value)} às ${selectedTime}.`;
       setSelectedTime('');
       renderMyBookings();
-      if (ownerLoggedIn) renderOwnerRows();
+      if (ownerLoggedIn) { renderOwnerRows(); renderOwnerTools(); }
     });
     $('#clearBooking').addEventListener('click', () => setTimeout(() => {
       $('#bookingMessage').textContent = '';
@@ -422,6 +489,7 @@
       $('#ownerStatus').textContent = 'Acesso aberto neste navegador';
       $('#ownerMessage').textContent = '';
       renderOwnerRows();
+      renderOwnerTools();
     });
     $('#logoutButton').addEventListener('click', () => {
       ownerLoggedIn = false;
@@ -441,15 +509,76 @@
       refresh();
     });
 
-    // Menu compacto para telas pequenas.
-    $('#navToggle').addEventListener('click', () => {
-      const open = $('#navLinks').classList.toggle('open');
-      $('#navToggle').setAttribute('aria-expanded', String(open));
+    // Menu de três pontos: atalhos para reservas e área administrativa.
+    $('#moreButton').addEventListener('click', () => {
+      const open = $('#moreMenu').classList.toggle('open');
+      $('#moreButton').setAttribute('aria-expanded', String(open));
     });
-    $('#navLinks').addEventListener('click', (event) => {
-      if (event.target.closest('a')) {
-        $('#navLinks').classList.remove('open');
-        $('#navToggle').setAttribute('aria-expanded', 'false');
+    $('#moreMenu').addEventListener('click', (event) => {
+      if (event.target.closest('a')) { $('#moreMenu').classList.remove('open'); $('#moreButton').setAttribute('aria-expanded','false'); }
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('.nav-menu-wrap')) { $('#moreMenu').classList.remove('open'); $('#moreButton').setAttribute('aria-expanded','false'); }
+    });
+
+    // O dono pode criar um serviço ou editar um que já existe.
+    $('#serviceForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const items = readServices();
+      const id = $('#serviceId').value || (crypto.randomUUID ? crypto.randomUUID() : `servico-${Date.now()}`);
+      const name = $('#serviceName').value.trim();
+      const duplicate = items.some((item) => item.id !== id && item.name.toLowerCase() === name.toLowerCase());
+      if (duplicate) { $('#dashboardMessage').textContent = 'Já existe um serviço com esse nome.'; return; }
+      const updated = {id,name,price:Number($('#servicePrice').value),duration:Number($('#serviceDuration').value),description:$('#serviceDescription').value.trim()};
+      const index = items.findIndex((item) => item.id === id);
+      if (index >= 0) items[index] = updated; else items.push(updated);
+      saveServices(items);
+      $('#serviceForm').reset(); $('#serviceId').value = ''; $('#saveServiceButton').textContent = 'Adicionar serviço'; $('#cancelServiceEdit').hidden = true;
+      $('#dashboardMessage').textContent = index >= 0 ? 'Serviço atualizado.' : 'Serviço adicionado.';
+      refresh();
+    });
+    $('#cancelServiceEdit').addEventListener('click', () => { $('#serviceForm').reset(); $('#serviceId').value = ''; $('#saveServiceButton').textContent = 'Adicionar serviço'; $('#cancelServiceEdit').hidden = true; });
+    $('#ownerServiceList').addEventListener('click', (event) => {
+      const edit = event.target.closest('[data-edit-service]');
+      const remove = event.target.closest('[data-remove-service]');
+      if (edit) {
+        const item = readServices().find((service) => service.id === edit.dataset.editService);
+        if (!item) return;
+        $('#serviceId').value = item.id; $('#serviceName').value = item.name; $('#servicePrice').value = item.price; $('#serviceDuration').value = item.duration; $('#serviceDescription').value = item.description || '';
+        $('#saveServiceButton').textContent = 'Salvar alterações'; $('#cancelServiceEdit').hidden = false; $('#serviceName').focus();
+      }
+      if (remove) {
+        const item = readServices().find((service) => service.id === remove.dataset.removeService);
+        if (!item || !confirm(`Remover o serviço “${item.name}”?`)) return;
+        saveServices(readServices().filter((service) => service.id !== item.id));
+        $('#dashboardMessage').textContent = 'Serviço removido.'; refresh();
+      }
+    });
+    $('#timeForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const value = $('#newTime').value;
+      const times = readTimes();
+      if (times.includes(value)) { $('#dashboardMessage').textContent = 'Esse horário já está cadastrado.'; return; }
+      times.push(value); saveTimes(times); $('#timeForm').reset(); $('#dashboardMessage').textContent = 'Horário adicionado e disponível.'; refresh();
+    });
+    $('#ownerTimeList').addEventListener('click', (event) => {
+      const row = event.target.closest('.owner-time-row');
+      if (!row) return;
+      const save = event.target.closest('[data-save-time]');
+      const remove = event.target.closest('[data-remove-time]');
+      if (save) {
+        const oldTime = save.dataset.saveTime;
+        const newTime = row.querySelector('input').value;
+        const bookings = readBookings().filter((item) => item.time === oldTime);
+        if (bookings.length) { $('#dashboardMessage').textContent = 'Cancele ou remova as reservas deste horário antes de alterá-lo.'; return; }
+        const times = readTimes();
+        if (newTime !== oldTime && times.includes(newTime)) { $('#dashboardMessage').textContent = 'Esse horário já está cadastrado.'; return; }
+        saveTimes(times.map((time) => time === oldTime ? newTime : time)); $('#dashboardMessage').textContent = 'Horário atualizado.'; refresh();
+      }
+      if (remove) {
+        const time = remove.dataset.removeTime;
+        if (readBookings().some((item) => item.time === time)) { $('#dashboardMessage').textContent = 'Cancele ou remova as reservas deste horário antes de excluí-lo.'; return; }
+        saveTimes(readTimes().filter((item) => item !== time)); $('#dashboardMessage').textContent = 'Horário removido.'; refresh();
       }
     });
   </script>
